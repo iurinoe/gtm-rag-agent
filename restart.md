@@ -2,17 +2,18 @@
 
 ## Where we stopped
 
-Phase 1 code is done and tested offline (typecheck + 23 unit tests with fakes): fictional knowledge base (9 docs → 39 chunks), `data/companies.csv` (20 fictional companies), migration `0001_init.sql`, chunker, ingest (idempotent by content hash), memory + Supabase stores, `npm run ingest` and `npm run search`.
+Phase 1 is done and verified live (Supabase + OpenAI):
 
-Not yet run against real services: waiting for `.env` (OpenAI + Supabase) and for the migration to be applied in the Supabase SQL Editor.
+- `npm run ingest` → "Embedded 39, unchanged 0, deleted 0"; second run → "Embedded 0, unchanged 39".
+- `npm run search -- "Do we sell to companies under 50 employees?"` → `icp#company-size-1` (0.510) and `disqualification#soft-disqualifiers-1` (0.453) on top.
+- Default `RAG_MIN_SIMILARITY` lowered from 0.30 to 0.20 based on real scores (see memory.md).
+
+Waiting for the owner's OK to start Phase 2.
 
 ## Next exact step
 
-1. Owner fills `.env` (`OPENAI_API_KEY`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`) and runs `supabase/migrations/0001_init.sql` in the SQL Editor.
-2. `npm run ingest` → expect "Embedded 39, unchanged 0, deleted 0".
-3. `npm run ingest` again → expect "Embedded 0, unchanged 39".
-4. `npm run search -- "Do we sell to companies under 50 employees?"`.
+Phase 2: CSV loader with Zod → retrieval query built from company fields → qualification prompt + Zod schema + citation validator → `insufficient_evidence` path → email draft → `npm run qualify` writing `out/results.json` and `out/results.csv`. First, verify Structured Outputs works with `gpt-6-luna`.
 
-## Done when (Phase 1)
+## Done when (Phase 2)
 
-Step 4 prints `disqualification#*` and `icp#company-size-1` among the top results, with similarity scores. Then tune `RAG_MIN_SIMILARITY` if needed and start Phase 2.
+`npm run qualify` processes all 20 rows of `data/companies.csv`; every result passes Zod, every citation quote exists in a retrieved chunk, Gridwise comes back as `insufficient_evidence`, and Velto Trade is not scored 100.

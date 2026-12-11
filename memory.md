@@ -21,9 +21,12 @@ Decisions, consolidated history and lessons that change future behavior. Keep it
 ## History
 
 - Phase 0: plan, root files, folder structure, `git init`.
-- Phase 1: knowledge base, companies CSV, migration, chunker, ingest, search; offline tests green. Live run pending keys.
+- Phase 1: knowledge base, companies CSV, migration, chunker, ingest, search. Verified live: 39 chunks ingested, idempotent re-run, correct top chunks.
 
 ## Lessons
+
+- `text-embedding-3-small` cosine scores on this KB are low in absolute terms: relevant chunks 0.26–0.67, an off-topic question ("capital of France") ≤ 0.144. A 0.30 threshold dropped a correct hit (crypto → hard disqualifiers at 0.277); 0.20 keeps it and still returns nothing off-topic. Thresholds must be set from observed scores, not intuition.
+- Markdown tables embed poorly: the pricing table ranked 4th for a direct pricing question.
 
 - Node's `process.loadEnvFile` does not override variables already set in the shell. Use `util.parseEnv` and assign explicitly when the project file must win.
 - TypeScript 7 + `moduleResolution: Bundler` + `tsx` lets imports omit `.js` extensions; `noUncheckedIndexedAccess` catches array/record access bugs early.

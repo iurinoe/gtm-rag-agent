@@ -10,8 +10,9 @@ Open tasks, prioritized. P0 = blocks the current phase, P1 = needed before publi
 - [x] Markdown chunker + tests
 - [x] `npm run ingest` (idempotent by content hash) + tests with a fake embedder
 - [x] `npm run search -- "question"`
-- [ ] P0 Live run: apply migration, ingest, search (needs `.env`)
-- [ ] P1 Tune `RAG_MIN_SIMILARITY` from real similarity scores
+- [x] Live run: apply migration, ingest, search
+- [x] Tune `RAG_MIN_SIMILARITY` from real similarity scores (0.30 → 0.20)
+- [ ] P1 Pricing table retrieves poorly ("How much does the Growth plan cost?" → `pricing#list-prices-1` only 4th). Options: add a prose sentence per plan, or hybrid search (pgvector + Postgres full-text). Measure in Phase 3 before changing.
 
 ## Phase 2 — Qualification and email draft
 - [ ] P0 CSV loader validated with Zod (empty fields → missing data)
