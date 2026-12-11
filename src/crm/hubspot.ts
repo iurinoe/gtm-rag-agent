@@ -72,7 +72,14 @@ interface SearchResponse {
   results: { id: string }[];
 }
 
-/** Matches on domain when we have one (stable), otherwise on the exact name. */
+/**
+ * Matches on domain when we have one (stable), otherwise on the exact name. If duplicates
+ * exist, the oldest record wins, so repeated runs always update the same one.
+ *
+ * Limitation: HubSpot search is eventually consistent. A company created or changed a few
+ * seconds earlier may not be found yet, and syncing it again right away creates a duplicate
+ * (seen in the live test).
+ */
 export async function findCompany(client: HubSpotClient, company: Company): Promise<string | undefined> {
   const domain = domainOf(company.website);
   const filter = domain
@@ -80,6 +87,7 @@ export async function findCompany(client: HubSpotClient, company: Company): Prom
     : { propertyName: "name", operator: "EQ", value: company.company_name };
   const found = await client.request<SearchResponse>("POST", `${COMPANIES}/search`, {
     filterGroups: [{ filters: [filter] }],
+    sorts: [{ propertyName: "createdate", direction: "ASCENDING" }],
     properties: ["name", "domain"],
     limit: 1,
   });
