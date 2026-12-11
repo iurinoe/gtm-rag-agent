@@ -13,6 +13,8 @@ export interface Deps {
   generate: JsonGenerator;
   store: VectorStore;
   retrieval: RetrievalSettings;
+  /** Date judgments are made on (YYYY-MM-DD): today live, the recording date in demo. */
+  asOf: string;
   /** One line for the terminal: which mode and models are in use. */
   label: string;
 }
@@ -46,6 +48,7 @@ function liveDepsFrom(config: Config): Deps {
     generate: createOpenAIGenerator(config.OPENAI_API_KEY, config.OPENAI_CHAT_MODEL),
     store: createSupabaseStore(config.SUPABASE_URL, config.SUPABASE_SECRET_KEY),
     retrieval: retrievalSettings(config),
+    asOf: new Date().toISOString().slice(0, 10),
     label: `live · ${config.OPENAI_CHAT_MODEL} · ${config.OPENAI_EMBEDDING_MODEL} · Supabase pgvector`,
   };
 }
@@ -59,6 +62,7 @@ async function demoDeps(config: Config): Promise<Deps> {
     generate: replay.generate,
     store,
     retrieval: retrievalSettings(config),
+    asOf: replay.meta.recordedAt.slice(0, 10),
     label: `demo · replaying ${config.RECORDINGS_PATH} (recorded ${replay.meta.recordedAt.slice(0, 10)} with ${replay.meta.chatModel})`,
   };
 }

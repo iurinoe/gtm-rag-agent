@@ -37,6 +37,7 @@ const goodJudgment: QualificationModelOutput = {
   enough_evidence: true,
   score: 85,
   hard_disqualifier: null,
+  soft_disqualifiers: [],
   reasoning: "Logistics company in the sweet spot.",
   missing_data: [],
   citations: [
@@ -68,6 +69,7 @@ const deps = (generate: JsonGenerator): QualifyDeps => ({
   store,
   generate,
   retrieval: { perQueryK: 4, maxChunks: 10, minSimilarity: 0.2 },
+  asOf: "2026-12-11",
 });
 
 describe("qualifyCompany", () => {
@@ -122,6 +124,17 @@ describe("qualifyCompany", () => {
     expect(r.band).toBe("low");
     expect(r.email).toBeNull();
     expect(r.checks.notes.join()).toMatch(/capped from 65 to 20/);
+  });
+
+  it("keeps a soft disqualifier below the qualified threshold (nurture, no email)", async () => {
+    const { generate } = scripted({ qualification: [{ ...goodJudgment, score: 62, soft_disqualifiers: ["Locked into a competitor contract"] }] });
+    const r = await qualifyCompany(northpeak, deps(generate));
+
+    expect(r.score).toBe(39);
+    expect(r.status).toBe("disqualified");
+    expect(r.soft_disqualifiers).toEqual(["Locked into a competitor contract"]);
+    expect(r.email).toBeNull();
+    expect(r.checks.notes.join()).toMatch(/capped from 62 to 39/);
   });
 
   it("abstains when no citation can be verified", async () => {

@@ -38,7 +38,7 @@ export function metricsTable(report: EvalReport): string {
     "|---|---|---|---|",
     row("Label accuracy (runs)", (m) => pct(m.labelAccuracy)),
     row("Cases passing every run", (m) => `${m.casesAlwaysPassing}/${m.cases}`),
-    row("Retrieval recall@10", (m) => pct(m.retrievalRecall)),
+    row("Retrieval recall (expected chunks sent to the model)", (m) => pct(m.retrievalRecall)),
     row("Citation validity", (m) => pct(m.citationValidity)),
     row("JSON valid on first try", (m) => pct(m.jsonValidity)),
     row("Consistency (same label every run)", (m) => pct(m.consistency)),

@@ -17,6 +17,7 @@ function result(partial: Partial<QualificationResult> & Pick<QualificationResult
   return {
     company: { company_name: "x" },
     hard_disqualifier: null,
+    soft_disqualifiers: [],
     reasoning: "",
     missing_data: [],
     citations: [],

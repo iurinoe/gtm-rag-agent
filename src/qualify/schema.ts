@@ -22,6 +22,9 @@ export const QualificationModelSchema = z.object({
     .string()
     .nullable()
     .describe("The hard disqualifier that applies, in a few words, or null if none applies."),
+  soft_disqualifiers: z
+    .array(z.string())
+    .describe("Every soft disqualifier from the excerpts that applies, in a few words each. Empty if none."),
   reasoning: z.string().describe("2-4 sentences explaining the score using the company's facts and the cited criteria."),
   missing_data: z.array(z.string()).describe("Facts that would be needed for a confident judgment."),
   citations: z.array(CitationSchema).describe("Evidence for the reasoning, one per key point."),
@@ -53,6 +56,8 @@ export const RULES = {
   qualifiedMinScore: 40,
   /** A hard disqualifier caps the score here, whatever the model said. */
   hardDisqualifierMaxScore: 20,
+  /** A soft disqualifier means nurture, not outreach: the score stays below qualifiedMinScore. */
+  softDisqualifierMaxScore: 39,
   /** Quotes shorter than this are too vague to count as evidence. */
   minQuoteChars: 12,
   emailMaxWords: 120,
@@ -75,6 +80,7 @@ export interface QualificationResult {
   score: number | null;
   band: Band | null;
   hard_disqualifier: string | null;
+  soft_disqualifiers: string[];
   reasoning: string;
   missing_data: string[];
   citations: Citation[];

@@ -19,6 +19,8 @@ export interface QualifyDeps {
   store: VectorStore;
   generate: JsonGenerator;
   retrieval: RetrievalSettings;
+  /** Date the judgment is made (YYYY-MM-DD), for time-dependent rules. */
+  asOf: string;
 }
 
 /**
@@ -38,6 +40,7 @@ export async function qualifyCompany(company: Company, deps: QualifyDeps): Promi
     score: null,
     band: null,
     hard_disqualifier: null,
+    soft_disqualifiers: [],
     reasoning: "",
     missing_data: [],
     citations: [],
@@ -77,7 +80,7 @@ export async function qualifyCompany(company: Company, deps: QualifyDeps): Promi
     name: "qualification",
     schema: QualificationModelSchema,
     system: QUALIFICATION_SYSTEM,
-    user: qualificationUserPrompt(company, retrieved.chunks),
+    user: qualificationUserPrompt(company, retrieved.chunks, deps.asOf),
   });
   addUsage(usage, judged.usage);
   result.checks.json_valid_first_try = judged.validFirstTry;
@@ -113,10 +116,14 @@ export async function qualifyCompany(company: Company, deps: QualifyDeps): Promi
   if (answer.hard_disqualifier && score > RULES.hardDisqualifierMaxScore) {
     notes.push(`score capped from ${score} to ${RULES.hardDisqualifierMaxScore} (hard disqualifier)`);
     score = RULES.hardDisqualifierMaxScore;
+  } else if (answer.soft_disqualifiers.length > 0 && score > RULES.softDisqualifierMaxScore) {
+    notes.push(`score capped from ${score} to ${RULES.softDisqualifierMaxScore} (soft disqualifier: nurture)`);
+    score = RULES.softDisqualifierMaxScore;
   }
   result.score = score;
   result.band = bandFor(score);
   result.hard_disqualifier = answer.hard_disqualifier;
+  result.soft_disqualifiers = answer.soft_disqualifiers;
   result.status = !answer.hard_disqualifier && score >= RULES.qualifiedMinScore ? "qualified" : "disqualified";
 
   // 5. Email draft for qualified companies only.

@@ -16,7 +16,7 @@ const EnvSchema = z.object({
   /** Chunks kept per criterion query during qualification. */
   RAG_PER_QUERY_K: z.coerce.number().int().min(1).max(20).default(4),
   /** Chunks sent to the model after merging all criterion queries. */
-  RAG_MAX_CHUNKS: z.coerce.number().int().min(1).max(30).default(10),
+  RAG_MAX_CHUNKS: z.coerce.number().int().min(1).max(30).default(12),
   RAG_MIN_SIMILARITY: z.coerce.number().min(-1).max(1).default(0.2),
   HUBSPOT_PRIVATE_APP_TOKEN: z.string().optional(),
   DEMO: z.string().optional(),

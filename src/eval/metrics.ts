@@ -27,7 +27,7 @@ export interface Metrics {
   labelAccuracy: number;
   /** Cases that passed in every run. */
   casesAlwaysPassing: number;
-  /** Mean share of expected chunks retrieved (recall@max_chunks). */
+  /** Mean share of expected chunks among the chunks sent to the model. */
   retrievalRecall: number | null;
   /** Verified citations / all citations (qualification + email). */
   citationValidity: number | null;

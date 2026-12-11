@@ -26,7 +26,7 @@ runCli(async () => {
   }
 
   const { companies } = await loadCompanies("data/companies.csv");
-  const results = await qualifyAll(companies, { embed, generate, store, retrieval: live.retrieval }, { concurrency: 4, log: console.log });
+  const results = await qualifyAll(companies, { embed, generate, store, retrieval: live.retrieval, asOf: recorder.file.meta.recordedAt.slice(0, 10) }, { concurrency: 4, log: console.log });
   await writeResults(results);
 
   await recorder.save(config.RECORDINGS_PATH);
