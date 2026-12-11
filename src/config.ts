@@ -11,10 +11,16 @@ const EnvSchema = z.object({
   OPENAI_EMBEDDING_MODEL: z.string().default("text-embedding-3-small"),
   SUPABASE_URL: z.url().optional(),
   SUPABASE_SECRET_KEY: z.string().optional(),
+  /** Results shown by `npm run search`. */
   RAG_TOP_K: z.coerce.number().int().min(1).max(50).default(6),
+  /** Chunks kept per criterion query during qualification. */
+  RAG_PER_QUERY_K: z.coerce.number().int().min(1).max(20).default(4),
+  /** Chunks sent to the model after merging all criterion queries. */
+  RAG_MAX_CHUNKS: z.coerce.number().int().min(1).max(30).default(10),
   RAG_MIN_SIMILARITY: z.coerce.number().min(-1).max(1).default(0.2),
   HUBSPOT_PRIVATE_APP_TOKEN: z.string().optional(),
   DEMO: z.string().optional(),
+  RECORDINGS_PATH: z.string().default("fixtures/recordings.json"),
 });
 
 export type Env = z.infer<typeof EnvSchema>;
