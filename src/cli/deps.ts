@@ -12,11 +12,11 @@ export interface LiveDeps {
 export function liveDeps(): LiveDeps {
   loadEnvFile();
   const config = loadConfig();
-  requireKeys(config, ["OPENAI_API_KEY", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"]);
+  requireKeys(config, ["OPENAI_API_KEY", "SUPABASE_URL", "SUPABASE_SECRET_KEY"]);
   return {
     config,
     embed: createOpenAIEmbedder(config.OPENAI_API_KEY, config.OPENAI_EMBEDDING_MODEL),
-    store: createSupabaseStore(config.SUPABASE_URL, config.SUPABASE_SERVICE_ROLE_KEY),
+    store: createSupabaseStore(config.SUPABASE_URL, config.SUPABASE_SECRET_KEY),
   };
 }
 

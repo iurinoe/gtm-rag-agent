@@ -15,7 +15,7 @@ Decisions, consolidated history and lessons that change future behavior. Keep it
 - **Embedded text = `title > heading` + content**; stored/cited text = content only.
 - **Idempotent ingest:** `content_hash = sha256(model + embedded text)`; unchanged chunks are skipped, removed ones deleted.
 - **Dependencies are plain function types / small interfaces** (`Embedder`, `VectorStore`) so tests use fakes and the in-memory store mirrors `match_chunks`.
-- **`kb_chunks` has RLS on and no policies**; only the service role (server-side CLI) reads/writes. `match_chunks` execute is revoked from anon/authenticated.
+- **`kb_chunks` has RLS on and no policies**; only the service role (server-side CLI) reads/writes. `match_chunks` execute is revoked from anon/authenticated. The CLI therefore uses Supabase's **secret key** (`SUPABASE_SECRET_KEY`, `sb_secret_...`); the publishable key cannot read the table by design.
 - **`.env` overrides shell variables** (custom loader): a globally exported key must not silently replace the project's key.
 
 ## History

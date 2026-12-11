@@ -8,7 +8,7 @@ Not yet run against real services: waiting for `.env` (OpenAI + Supabase) and fo
 
 ## Next exact step
 
-1. Owner fills `.env` (`OPENAI_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`) and runs `supabase/migrations/0001_init.sql` in the SQL Editor.
+1. Owner fills `.env` (`OPENAI_API_KEY`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`) and runs `supabase/migrations/0001_init.sql` in the SQL Editor.
 2. `npm run ingest` → expect "Embedded 39, unchanged 0, deleted 0".
 3. `npm run ingest` again → expect "Embedded 0, unchanged 39".
 4. `npm run search -- "Do we sell to companies under 50 employees?"`.

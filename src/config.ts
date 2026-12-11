@@ -10,7 +10,7 @@ const EnvSchema = z.object({
   OPENAI_CHAT_MODEL: z.string().default("gpt-6-luna"),
   OPENAI_EMBEDDING_MODEL: z.string().default("text-embedding-3-small"),
   SUPABASE_URL: z.url().optional(),
-  SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
+  SUPABASE_SECRET_KEY: z.string().optional(),
   RAG_TOP_K: z.coerce.number().int().min(1).max(50).default(6),
   RAG_MIN_SIMILARITY: z.coerce.number().min(-1).max(1).default(0.3),
   HUBSPOT_PRIVATE_APP_TOKEN: z.string().optional(),
