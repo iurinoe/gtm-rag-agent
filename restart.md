@@ -2,20 +2,16 @@
 
 ## Where we stopped
 
-Phase 3 is done. `npm run eval` runs 34 cases (20 dev, 14 holdout) × 3 runs and writes `evals/reports/<label>.{json,md}`. Three reports are committed:
+Phase 4 is done.
 
-| Run | Label accuracy (all / dev / holdout) |
-|---|---|
-| baseline | 80% / 83% / 76% |
-| after-calibration | 89% / 87% / 93% |
-| after-retrieval-fix | 99% / 100% / 98% |
-
-The README has the before/after table, what changed between runs and the caveats. Demo recordings were re-recorded for the current prompts; `npm run demo` reproduces the recorded run exactly, and `npm run eval` in demo mode prints the latest saved report.
+- **Clay:** a real Free-plan CSV export (`data/clay-export.csv`) loads to the same companies as `data/companies.csv`; the keyless demo gives an identical `results.json` from it. No webhook or API (paid plans only).
+- **HubSpot:** `npm run crm` pushes qualified results from `out/results.json`: upsert company (by domain, else exact name; oldest record wins on duplicates) and add an associated note. Auth is a service key (`HUBSPOT_SERVICE_KEY`) with `crm.objects.companies.read/write` only. Tested live: one create, one update, notes associated. Without a key, in demo mode or with `--dry-run`, nothing is sent.
+- Evals (Phase 3) are unchanged; see README.
 
 ## Next exact step
 
-Phase 4: Clay CSV import mapped to the company schema (check the free plan for webhook/API access first), then a HubSpot adapter that upserts a company and adds a note with score, reasoning and email draft; without a token it falls back to the file export. Ask the owner before creating any HubSpot private app.
+Phase 5: full README (problem, Mermaid diagram, real demo input/output, how to run, eval results, trade-offs, limitations), GitHub Actions running typecheck + tests without keys, and a secret/personal-data scan of the whole git history. Then the final checks and deliverables (one-line description, tags, CV bullets, interview Q&A).
 
-## Done when (Phase 4)
+## Done when (Phase 5)
 
-One qualified result appears in HubSpot (or in `out/` when there is no token), and a Clay-format CSV goes through `npm run qualify -- --input <file>` unchanged.
+CI is green on a clean checkout without keys, the README stands on its own for a reviewer, and the history scan finds no secrets or personal data.

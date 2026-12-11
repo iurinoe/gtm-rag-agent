@@ -26,6 +26,8 @@ Decisions, consolidated history and lessons that change future behavior. Keep it
 - **Scoring procedure in the prompt, written in KB terms** (hard → 0–20, soft → 20–39, partly met → 40–69, high only with strong-fit level or buying signal). Code caps soft disqualifiers at 39 and hard at 20.
 - **Retrieval merge keeps each query's best chunk first**, then fills by similarity (max 12 chunks).
 - **Prompt includes today's date** (recording date in demo) for time-dependent rules.
+- **HubSpot via service key + plain fetch** (no SDK). Companies on the dated path `/crm/objects/2026-09/companies`, notes on `/crm/v3/objects/notes` (association type 190). Only qualified results are pushed; `npm run crm` is separate from `qualify` so results can be reviewed before anything reaches the CRM.
+- **Clay = CSV only** (Free plan). Headers are normalized so renamed Clay columns still load.
 
 ## History
 
@@ -33,6 +35,7 @@ Decisions, consolidated history and lessons that change future behavior. Keep it
 - Phase 1: knowledge base, companies CSV, migration, chunker, ingest, search. Verified live: 39 chunks ingested, idempotent re-run, correct top chunks.
 - Phase 2: qualification + email drafts + record/replay demo. Live: 104/104 citations valid, 19/19 JSON first try; calibration problems found and left for Phase 3 (measure before fixing).
 - Phase 3: evals. Label accuracy 80% → 89% → 99% (holdout 76% → 93% → 98%) across three runs.
+- Phase 4: Clay CSV (real Free-plan export) and HubSpot adapter, tested live (create, update, notes).
 
 ## Lessons
 
@@ -47,6 +50,8 @@ Decisions, consolidated history and lessons that change future behavior. Keep it
 - Time-dependent rules need the current date in the prompt; otherwise the model flips between answers.
 - 99% on a small, self-written eval set is not real-world accuracy: always publish the caveats next to the number.
 - Looking at a failing holdout case to diagnose a fix spends the holdout. The cleanest holdout number is the one before that fix (76% → 93%); write fresh holdout cases before claiming independence again.
+- Vendor docs go stale fast: HubSpot removed private-app creation weeks before Phase 4. Check current docs before giving setup steps, and say what the docs do not confirm.
+- HubSpot search is eventually consistent: a record changed seconds earlier may not be found, so an upsert by search can duplicate. Don't sync right after editing a record.
 
 - Node's `process.loadEnvFile` does not override variables already set in the shell. Use `util.parseEnv` and assign explicitly when the project file must win.
 - TypeScript 7 + `moduleResolution: Bundler` + `tsx` lets imports omit `.js` extensions; `noUncheckedIndexedAccess` catches array/record access bugs early.

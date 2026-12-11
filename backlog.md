@@ -35,9 +35,10 @@ Open tasks, prioritized. P0 = blocks the current phase, P1 = needed before publi
 - [ ] P2 Pricing table still retrieves poorly (not covered by evals yet)
 
 ## Phase 4 — Clay and HubSpot (must not block publishing)
-- [ ] P1 Clay CSV import mapped to the same schema
-- [ ] P2 Clay webhook/API only if the free plan allows it (verify; sources disagree)
-- [ ] P1 HubSpot adapter (company upsert + note); falls back to file export without a token
+- [x] Clay CSV import (real Free-plan export) mapped to the same schema
+- [x] Clay webhook/API: not available on the Free plan (Growth and up), not used
+- [x] HubSpot adapter (company upsert + note, service key); falls back to file export without a key
+- [ ] P2 HubSpot duplicates from search lag: consider a custom unique property for a true upsert
 
 ## Phase 5 — Publish readiness
 - [ ] P1 README: problem, Mermaid diagram, real demo I/O, how to run, eval results, trade-offs, limitations

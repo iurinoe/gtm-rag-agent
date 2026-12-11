@@ -4,7 +4,7 @@
 
 A CLI agent that takes a list of companies, qualifies each one against a B2B product's knowledge base using retrieval-augmented generation (RAG), and drafts a first outreach email, with every claim cited to the source text and an eval harness measuring how often it gets things right.
 
-**Status:** retrieval, qualification, email drafts and evals work. CRM integration and the full README come next. See [docs/plan.md](docs/plan.md).
+**Status:** retrieval, qualification, email drafts, evals, Clay CSV input and the HubSpot adapter work. The full README comes next. See [docs/plan.md](docs/plan.md).
 
 Try it without any API key (replays recorded responses):
 
@@ -65,6 +65,29 @@ Holdout accuracy rose from 76% to 93%. But a new regression appeared: companies 
 - **Variance remains.** One holdout case is still wrong in 1 of 3 runs, and scores inside a band vary by up to ~10 points between runs.
 - **The out-of-Europe failure seen once during development did not reproduce in the baseline** (3/3 correct), so I fixed the wording but cannot claim a measured improvement there.
 - **Valid citations are not correct judgments.** The baseline had 100% valid citations and 80% accuracy. Grounding and calibration need separate metrics.
+
+## Clay and HubSpot
+
+```bash
+npm run qualify -- --input data/clay-export.csv   # a Clay table export works as input
+npm run crm                                       # push qualified results to HubSpot
+npm run crm -- --dry-run                          # show what would be pushed, send nothing
+```
+
+`npm run crm` reads `out/results.json` and pushes **qualified companies only**. For each one it creates or updates the company, matched by domain (or by exact name when there is no website), then adds a note with the score, reasoning, cited sources and the email draft. The email is never sent. Without `HUBSPOT_SERVICE_KEY`, in demo mode or with `--dry-run`, nothing is sent and `out/results.csv` / `out/results.json` serve as the export for any CRM.
+
+### What was tested for real
+
+- **Clay, Free plan: CSV import and export only.**
+  - I imported `data/companies.csv` into a Clay table and exported it back as CSV ([data/clay-export.csv](data/clay-export.csv)): same six columns, every field quoted, no trailing newline.
+  - It loads to exactly the same companies as the original, and the keyless demo produces a byte-identical `results.json` from it.
+  - **No webhook, HTTP API or enrichment was used or tested**: Clay lists webhooks and HTTP API on paid plans (Growth and up).
+  - Renamed column headers (e.g. `Company Name` → `company_name`) are handled by unit tests only, not by a real export.
+- **HubSpot, free CRM account, service key with two scopes** (`crm.objects.companies.read`, `crm.objects.companies.write`).
+  - HubSpot no longer lets you create legacy private apps (since 2026-10-26), so the adapter uses a service key, sent the same way as a Bearer token.
+  - `npm run crm` created one company, updated an existing one found by domain, and added an associated note to each. Notes worked without any notes-specific scope.
+  - Unit tests cover the request shapes, the 429 retry and error messages with a fake `fetch`; CI never calls HubSpot.
+- **Limitation seen live:** HubSpot search is eventually consistent. Syncing a company a few seconds after it was created or changed can miss it and create a duplicate. When duplicates exist, the adapter always updates the oldest record. Each run adds a new note, one per qualification run.
 
 ## License
 
