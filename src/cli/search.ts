@@ -1,7 +1,9 @@
-// npm run search -- "question" [--k 6] [--min 0.3]
+// npm run search -- "question" [--k 6] [--min 0.2]
 import { parseArgs } from "node:util";
+import { createDeps } from "../deps";
+import { ReplayMissError } from "../llm/replay";
 import { retrieve } from "../rag/retrieve";
-import { liveDeps, runCli } from "./deps";
+import { runCli, SAMPLE_QUESTIONS } from "./shared";
 
 runCli(async () => {
   const { values, positionals } = parseArgs({
@@ -9,13 +11,22 @@ runCli(async () => {
     options: { k: { type: "string" }, min: { type: "string" } },
   });
   const question = positionals.join(" ").trim();
-  if (!question) throw new Error('Usage: npm run search -- "your question" [--k 6] [--min 0.3]');
+  if (!question) throw new Error('Usage: npm run search -- "your question" [--k 6] [--min 0.2]');
 
-  const { config, embed, store } = liveDeps();
+  const { config, embed, store, label } = await createDeps();
   const k = values.k ? Number(values.k) : config.RAG_TOP_K;
   const minSimilarity = values.min ? Number(values.min) : config.RAG_MIN_SIMILARITY;
+  console.log(`Mode: ${label}`);
 
-  const results = await retrieve(question, { embed, store }, { k, minSimilarity });
+  let results;
+  try {
+    results = await retrieve(question, { embed, store }, { k, minSimilarity });
+  } catch (error) {
+    if (error instanceof ReplayMissError) {
+      throw new Error(`Demo mode only replays recorded questions. Try one of:\n${SAMPLE_QUESTIONS.map((q) => `  - ${q}`).join("\n")}`);
+    }
+    throw error;
+  }
 
   console.log(`\nQ: ${question}\n`);
   if (results.length === 0) {

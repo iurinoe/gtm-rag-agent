@@ -11,6 +11,9 @@
   "scripts": {
     "ingest": "tsx src/cli/ingest.ts",
     "search": "tsx src/cli/search.ts",
+    "qualify": "tsx src/cli/qualify.ts",
+    "record": "tsx src/cli/record.ts",
+    "demo": "DEMO=1 tsx src/cli/qualify.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

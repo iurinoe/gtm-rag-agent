@@ -15,18 +15,23 @@ Open tasks, prioritized. P0 = blocks the current phase, P1 = needed before publi
 - [ ] P1 Pricing table retrieves poorly ("How much does the Growth plan cost?" → `pricing#list-prices-1` only 4th). Options: add a prose sentence per plan, or hybrid search (pgvector + Postgres full-text). Measure in Phase 3 before changing.
 
 ## Phase 2 — Qualification and email draft
-- [ ] P0 CSV loader validated with Zod (empty fields → missing data)
-- [ ] P0 Retrieval query built from company fields
-- [ ] P0 Zod schema for qualification output; citation validator
-- [ ] P0 Prompt with delimited untrusted company data; `insufficient_evidence` path
-- [ ] P0 Verify Structured Outputs (`json_schema`) works with the configured chat model
-- [ ] P0 Email draft from retrieved chunks + company data only
-- [ ] P0 `npm run qualify` → `out/results.json` + `out/results.csv`
-- [ ] P0 Record/replay client for demo mode (`DEMO=1`), including a recorded KB index so `search` works without keys
+- [x] CSV loader validated with Zod (empty fields → missing data)
+- [x] Multi-query retrieval built from company fields
+- [x] Zod schemas for model output; citation validator
+- [x] Prompt with delimited untrusted company data; `insufficient_evidence` path
+- [x] Structured Outputs (`json_schema`) verified with `gpt-6-luna`
+- [x] Email draft from its own retrieval + company data only
+- [x] `npm run qualify` → `out/results.json` + `out/results.csv`
+- [x] Record/replay for demo mode (`npm run record`, `npm run demo`)
 
 ## Phase 3 — Evals
 - [ ] P0 ≥15 cases in `evals/cases.json` (incl. out-of-ICP, missing data, prompt injection)
 - [ ] P0 `npm run eval`: band accuracy, retrieval recall@k, citation validity, JSON validity → `evals/reports/`
+- [ ] P0 Baseline run, then fix and re-run (keep both reports):
+  - Over-scoring of soft disqualifiers (Tessaro, Ferro & Figli, Nordhafen): add an explicit scoring rubric to the prompt
+  - "Headquarters and operations outside Europe" is ambiguous with a single `country` field (Pampas): reword the KB / state that `country` is the HQ country
+- [ ] P1 Run-to-run variance: run evals N times (e.g. 3) and report mean/min, or report one run and state the variance
+- [ ] P1 Record eval cases too, so `npm run eval` works in demo mode
 
 ## Phase 4 — Clay and HubSpot (must not block publishing)
 - [ ] P1 Clay CSV import mapped to the same schema

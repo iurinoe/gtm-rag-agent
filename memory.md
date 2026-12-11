@@ -17,16 +17,27 @@ Decisions, consolidated history and lessons that change future behavior. Keep it
 - **Dependencies are plain function types / small interfaces** (`Embedder`, `VectorStore`) so tests use fakes and the in-memory store mirrors `match_chunks`.
 - **`kb_chunks` has RLS on and no policies**; only the service role (server-side CLI) reads/writes. `match_chunks` execute is revoked from anon/authenticated. The CLI therefore uses Supabase's **secret key** (`SUPABASE_SECRET_KEY`, `sb_secret_...`); the publishable key cannot read the table by design.
 - **`.env` overrides shell variables** (custom loader): a globally exported key must not silently replace the project's key.
+- **Multi-query retrieval:** one query per criterion (industry, size, country, signals), merged by best similarity, max 10 chunks. One blended query blurs independent criteria.
+- **Business rules in code, not only in the prompt:** missing key fields → abstain without a model call; no chunk above threshold → abstain; no verifiable citation → abstain; hard disqualifier caps score at 20; status derived from score (≥ 40 qualified). Every rule applied is logged in `checks.notes`.
+- **Two model calls per qualified company** (judgment, then email with its own retrieval): smaller prompts, email only when worth it, separately testable.
+- **Structured Outputs + Zod + one retry** with the validation error appended. `json_valid_first_try` is tracked for evals.
+- **Record/replay keyed by sha256 of the exact request.** `npm run record` uses an in-memory index (same as demo) so replay reproduces the recorded run exactly.
 
 ## History
 
 - Phase 0: plan, root files, folder structure, `git init`.
 - Phase 1: knowledge base, companies CSV, migration, chunker, ingest, search. Verified live: 39 chunks ingested, idempotent re-run, correct top chunks.
+- Phase 2: qualification + email drafts + record/replay demo. Live: 104/104 citations valid, 19/19 JSON first try; calibration problems found and left for Phase 3 (measure before fixing).
 
 ## Lessons
 
 - `text-embedding-3-small` cosine scores on this KB are low in absolute terms: relevant chunks 0.26–0.67, an off-topic question ("capital of France") ≤ 0.144. A 0.30 threshold dropped a correct hit (crypto → hard disqualifiers at 0.277); 0.20 keeps it and still returns nothing off-topic. Thresholds must be set from observed scores, not intuition.
 - Markdown tables embed poorly: the pricing table ranked 4th for a direct pricing question.
+- Embeddings are not bit-for-bit deterministic: the same text embedded twice gives slightly different vectors. A recorder must reuse the first vector per text or replay drifts.
+- `gpt-6-luna` is a reasoning model and its scores vary between runs (same company 62–74). Evals need repeated runs or an explicit variance note.
+- Citation checks passing does not mean judgments are right: the model cited the soft-disqualifier rule for Tessaro and still scored it 74. Grounding and calibration are separate metrics.
+- KB wording matters as much as the prompt: "headquarters and operations outside Europe" made the model abstain on an Argentinian company.
+- The Bash sandbox blocks `mkdir`/`rm` in some new folders; create folders with the Write tool.
 
 - Node's `process.loadEnvFile` does not override variables already set in the shell. Use `util.parseEnv` and assign explicitly when the project file must win.
 - TypeScript 7 + `moduleResolution: Bundler` + `tsx` lets imports omit `.js` extensions; `noUncheckedIndexedAccess` catches array/record access bugs early.

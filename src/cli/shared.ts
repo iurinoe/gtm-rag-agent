@@ -1,25 +1,3 @@
-import { loadConfig, loadEnvFile, requireKeys, type Config } from "../config";
-import { createOpenAIEmbedder, type Embedder } from "../llm/openai";
-import { createSupabaseStore, type VectorStore } from "../rag/store";
-
-export interface LiveDeps {
-  config: Config;
-  embed: Embedder;
-  store: VectorStore;
-}
-
-/** Wires real clients from .env. Fails early with a clear message when keys are missing. */
-export function liveDeps(): LiveDeps {
-  loadEnvFile();
-  const config = loadConfig();
-  requireKeys(config, ["OPENAI_API_KEY", "SUPABASE_URL", "SUPABASE_SECRET_KEY"]);
-  return {
-    config,
-    embed: createOpenAIEmbedder(config.OPENAI_API_KEY, config.OPENAI_EMBEDDING_MODEL),
-    store: createSupabaseStore(config.SUPABASE_URL, config.SUPABASE_SECRET_KEY),
-  };
-}
-
 /** Prints only the message for expected errors; no stack trace noise in the terminal. */
 export function runCli(main: () => Promise<void>): void {
   main().catch((error: unknown) => {
@@ -27,3 +5,12 @@ export function runCli(main: () => Promise<void>): void {
     process.exitCode = 1;
   });
 }
+
+/** Sample questions recorded by `npm run record`, so `npm run search` works in demo mode. */
+export const SAMPLE_QUESTIONS = [
+  "Do we sell to companies under 50 employees?",
+  "How much does the Growth plan cost?",
+  "Can we sell to a crypto exchange in Malta?",
+  "Which ERP systems are supported?",
+  "What is the capital of France?",
+];

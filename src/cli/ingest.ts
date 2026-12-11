@@ -1,7 +1,8 @@
 // npm run ingest — chunk knowledge/*.md, embed new or changed chunks, upsert to Supabase.
+import { liveDeps } from "../deps";
 import { loadKnowledgeChunks } from "../rag/knowledge";
 import { runIngest } from "../rag/ingest";
-import { liveDeps, runCli } from "./deps";
+import { runCli } from "./shared";
 
 runCli(async () => {
   const { config, embed, store } = liveDeps();
