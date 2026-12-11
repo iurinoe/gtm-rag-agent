@@ -19,7 +19,7 @@ npm run demo
 
 - **Expected outcomes come from the knowledge base**, not from model output. Each case states its rationale and was committed before the first eval run.
 - **20 dev cases** are the companies in `data/companies.csv`, which I saw while building.
-- **14 holdout cases** were written at the same time and were never used to decide a fix. They are the more honest number.
+- **14 holdout cases** were written at the same time and meant to stay out of tuning. That held for the calibration step but not for the retrieval fix (see [caveats](#read-these-numbers-with-care)).
 - Hard cases include hard and soft disqualifiers, missing data, non-core countries, and two prompt injections: one pushing the score up, one pushing it down.
 
 | Metric | Baseline | + calibration | + retrieval fix |
@@ -50,7 +50,7 @@ The fixes stayed generic, with nothing written for a specific case:
 - Retrieval asks one question per criterion. Volume and systems used to be blended into a single query, so for one company the volume and systems chunks were never retrieved.
 - Two knowledge-base sentences were clarified. "Soft disqualifiers lower the score but do not exclude" contradicted the per-item "nurture instead of outreach" rules. "Headquarters *and* operations outside Europe" was ambiguous when the data has only a country.
 
-Holdout accuracy rose from 76% to 93%. But a new regression appeared: companies in non-core EU countries were now scored high.
+Holdout accuracy rose from 76% to 93%. But a new regression appeared: companies in non-core EU countries were now scored high (`dev-ostrava` and `holdout-sweden`).
 
 **Calibration → retrieval fix.** Recall showed why: for those companies, the country chunk dropped from 100% to 0%. The new queries found more similar chunks, and the merge kept only the global top results, which pushed the country criterion out. Two fixes followed:
 
@@ -59,6 +59,7 @@ Holdout accuracy rose from 76% to 93%. But a new regression appeared: companies 
 
 ### Read these numbers with care
 
+- **The final holdout number is not independent.** The regression that led to the retrieval fix showed up in a holdout case (`holdout-sweden`), and I looked at it to diagnose the problem. So the holdout was used to decide a change, and the 98% after the retrieval fix is partly a tuned number. The cleanest holdout measurement is **76% → 93%**, from before that fix. A truly independent check needs new cases written after this round.
 - **The test set is small and I wrote it**, along with the knowledge base and the fixes. The holdout split limits overfitting but does not remove that author bias. 99% on 34 hand-written cases is not 99% on real leads.
 - **The knowledge base is short, clean and fictional.** Real sales playbooks are longer and contradict themselves more.
 - **Variance remains.** One holdout case is still wrong in 1 of 3 runs, and scores inside a band vary by up to ~10 points between runs.

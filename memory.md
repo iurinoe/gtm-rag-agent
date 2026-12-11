@@ -46,6 +46,7 @@ Decisions, consolidated history and lessons that change future behavior. Keep it
 - Adding retrieval queries can silently crowd out a criterion when merging by global similarity (country chunk recall 100% → 0%). A fix can cause a regression elsewhere: always re-run the full eval, and keep recall as a metric to explain accuracy changes.
 - Time-dependent rules need the current date in the prompt; otherwise the model flips between answers.
 - 99% on a small, self-written eval set is not real-world accuracy: always publish the caveats next to the number.
+- Looking at a failing holdout case to diagnose a fix spends the holdout. The cleanest holdout number is the one before that fix (76% → 93%); write fresh holdout cases before claiming independence again.
 
 - Node's `process.loadEnvFile` does not override variables already set in the shell. Use `util.parseEnv` and assign explicitly when the project file must win.
 - TypeScript 7 + `moduleResolution: Bundler` + `tsx` lets imports omit `.js` extensions; `noUncheckedIndexedAccess` catches array/record access bugs early.
