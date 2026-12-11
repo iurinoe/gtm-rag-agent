@@ -36,6 +36,7 @@ Decisions, consolidated history and lessons that change future behavior. Keep it
 - Phase 2: qualification + email drafts + record/replay demo. Live: 104/104 citations valid, 19/19 JSON first try; calibration problems found and left for Phase 3 (measure before fixing).
 - Phase 3: evals. Label accuracy 80% → 89% → 99% (holdout 76% → 93% → 98%) across three runs.
 - Phase 4: Clay CSV (real Free-plan export) and HubSpot adapter, tested live (create, update, notes).
+- Phase 5: full README, CI without secrets (verified in a clean clone), history scan clean.
 
 ## Lessons
 

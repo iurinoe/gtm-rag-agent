@@ -41,6 +41,7 @@ Open tasks, prioritized. P0 = blocks the current phase, P1 = needed before publi
 - [ ] P2 HubSpot duplicates from search lag: consider a custom unique property for a true upsert
 
 ## Phase 5 — Publish readiness
-- [ ] P1 README: problem, Mermaid diagram, real demo I/O, how to run, eval results, trade-offs, limitations
-- [ ] P1 GitHub Actions: typecheck + tests (no keys)
-- [ ] P1 Secret and personal-data scan of the full git history
+- [x] README: problem, Mermaid diagram, real demo I/O, how to run, eval results, trade-offs, limitations
+- [x] GitHub Actions: typecheck + tests + keyless demo (no keys)
+- [x] Secret and personal-data scan of the full git history
+- [ ] P1 Confirm the first CI run on GitHub is green (Node 22 not tested locally)

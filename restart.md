@@ -2,16 +2,16 @@
 
 ## Where we stopped
 
-Phase 4 is done.
+All five phases are done.
 
-- **Clay:** a real Free-plan CSV export (`data/clay-export.csv`) loads to the same companies as `data/companies.csv`; the keyless demo gives an identical `results.json` from it. No webhook or API (paid plans only).
-- **HubSpot:** `npm run crm` pushes qualified results from `out/results.json`: upsert company (by domain, else exact name; oldest record wins on duplicates) and add an associated note. Auth is a service key (`HUBSPOT_SERVICE_KEY`) with `crm.objects.companies.read/write` only. Tested live: one create, one update, notes associated. Without a key, in demo mode or with `--dry-run`, nothing is sent.
-- Evals (Phase 3) are unchanged; see README.
+- README is complete: problem, keyless demo with real output, Mermaid diagram, rules in code, eval results and caveats (including that the final holdout number is not independent), what was tested live with Clay and HubSpot, how to run, cost, design choices, limitations.
+- CI (`.github/workflows/ci.yml`, Node 22, no secrets): typecheck, 66 tests, keyless demo, `npm run crm` without a key. Verified locally in a clean clone without `.env` (Node 26); the first GitHub run confirms Node 22.
+- Git history scanned: only the noreply author email, no `.env`, no keys, no project or account ids.
 
 ## Next exact step
 
-Phase 5: full README (problem, Mermaid diagram, real demo input/output, how to run, eval results, trade-offs, limitations), GitHub Actions running typecheck + tests without keys, and a secret/personal-data scan of the whole git history. Then the final checks and deliverables (one-line description, tags, CV bullets, interview Q&A).
+Nothing required. Optional follow-ups are in `backlog.md` (fresh holdout cases written by someone else, recall gaps, pricing-table retrieval, true HubSpot upsert).
 
-## Done when (Phase 5)
+## Done when
 
-CI is green on a clean checkout without keys, the README stands on its own for a reviewer, and the history scan finds no secrets or personal data.
+The owner publishes and the first CI run on GitHub is green.
