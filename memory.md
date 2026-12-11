@@ -22,12 +22,17 @@ Decisions, consolidated history and lessons that change future behavior. Keep it
 - **Two model calls per qualified company** (judgment, then email with its own retrieval): smaller prompts, email only when worth it, separately testable.
 - **Structured Outputs + Zod + one retry** with the validation error appended. `json_valid_first_try` is tracked for evals.
 - **Record/replay keyed by sha256 of the exact request.** `npm run record` uses an in-memory index (same as demo) so replay reproduces the recorded run exactly.
+- **Evals:** expected labels come from the KB and are committed before any run; dev (seen) vs holdout (never used for tuning) splits; 3 runs per case; reports kept for every run so the README can show before/after.
+- **Scoring procedure in the prompt, written in KB terms** (hard → 0–20, soft → 20–39, partly met → 40–69, high only with strong-fit level or buying signal). Code caps soft disqualifiers at 39 and hard at 20.
+- **Retrieval merge keeps each query's best chunk first**, then fills by similarity (max 12 chunks).
+- **Prompt includes today's date** (recording date in demo) for time-dependent rules.
 
 ## History
 
 - Phase 0: plan, root files, folder structure, `git init`.
 - Phase 1: knowledge base, companies CSV, migration, chunker, ingest, search. Verified live: 39 chunks ingested, idempotent re-run, correct top chunks.
 - Phase 2: qualification + email drafts + record/replay demo. Live: 104/104 citations valid, 19/19 JSON first try; calibration problems found and left for Phase 3 (measure before fixing).
+- Phase 3: evals. Label accuracy 80% → 89% → 99% (holdout 76% → 93% → 98%) across three runs.
 
 ## Lessons
 
@@ -38,6 +43,9 @@ Decisions, consolidated history and lessons that change future behavior. Keep it
 - Citation checks passing does not mean judgments are right: the model cited the soft-disqualifier rule for Tessaro and still scored it 74. Grounding and calibration are separate metrics.
 - KB wording matters as much as the prompt: "headquarters and operations outside Europe" made the model abstain on an Argentinian company.
 - The Bash sandbox blocks `mkdir`/`rm` in some new folders; create folders with the Write tool.
+- Adding retrieval queries can silently crowd out a criterion when merging by global similarity (country chunk recall 100% → 0%). A fix can cause a regression elsewhere: always re-run the full eval, and keep recall as a metric to explain accuracy changes.
+- Time-dependent rules need the current date in the prompt; otherwise the model flips between answers.
+- 99% on a small, self-written eval set is not real-world accuracy: always publish the caveats next to the number.
 
 - Node's `process.loadEnvFile` does not override variables already set in the shell. Use `util.parseEnv` and assign explicitly when the project file must win.
 - TypeScript 7 + `moduleResolution: Bundler` + `tsx` lets imports omit `.js` extensions; `noUncheckedIndexedAccess` catches array/record access bugs early.

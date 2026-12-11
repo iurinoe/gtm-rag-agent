@@ -25,13 +25,14 @@ Open tasks, prioritized. P0 = blocks the current phase, P1 = needed before publi
 - [x] Record/replay for demo mode (`npm run record`, `npm run demo`)
 
 ## Phase 3 — Evals
-- [ ] P0 ≥15 cases in `evals/cases.json` (incl. out-of-ICP, missing data, prompt injection)
-- [ ] P0 `npm run eval`: band accuracy, retrieval recall@k, citation validity, JSON validity → `evals/reports/`
-- [ ] P0 Baseline run, then fix and re-run (keep both reports):
-  - Over-scoring of soft disqualifiers (Tessaro, Ferro & Figli, Nordhafen): add an explicit scoring rubric to the prompt
-  - "Headquarters and operations outside Europe" is ambiguous with a single `country` field (Pampas): reword the KB / state that `country` is the HQ country
-- [ ] P1 Run-to-run variance: run evals N times (e.g. 3) and report mean/min, or report one run and state the variance
-- [ ] P1 Record eval cases too, so `npm run eval` works in demo mode
+- [x] 34 cases in `evals/cases.json` (20 dev + 14 holdout; incl. out-of-ICP, missing data, two prompt injections)
+- [x] `npm run eval`: label accuracy, retrieval recall, citation validity, JSON validity, consistency, email length → `evals/reports/`
+- [x] Baseline, then fixes, then re-runs (3 reports kept); 3 runs per case for variance
+- [x] Demo mode: `npm run eval` prints the latest saved report
+- [ ] P2 `holdout-corvina-contract-ending` is medium in 1/3 runs; the competitor-tool objection chunk is never retrieved (recall 50%)
+- [ ] P2 Recall gaps: `dev-ferro-figli` (volume chunk), `holdout-consulting` (soft-disqualifier chunk)
+- [ ] P2 Write more holdout cases with someone else's judgment to reduce author bias
+- [ ] P2 Pricing table still retrieves poorly (not covered by evals yet)
 
 ## Phase 4 — Clay and HubSpot (must not block publishing)
 - [ ] P1 Clay CSV import mapped to the same schema

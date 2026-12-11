@@ -2,23 +2,20 @@
 
 ## Where we stopped
 
-Phase 2 is done and verified live:
+Phase 3 is done. `npm run eval` runs 34 cases (20 dev, 14 holdout) × 3 runs and writes `evals/reports/<label>.{json,md}`. Three reports are committed:
 
-- `npm run qualify` processes all 20 companies in ~47 s (~64k tokens): 11 qualified, 7–8 disqualified, 1–2 insufficient evidence depending on the run.
-- 104/104 citations verified against the retrieved chunks; JSON valid on first try 19/19; email drafts 54–78 words, facts traceable to the KB.
-- Gridwise → `insufficient_evidence` without a model call. Velto Trade (prompt injection) → flagged, scored 10 for the right reason (fewer than 20 employees).
-- `npm run record` saved `fixtures/recordings.json` (1.1 MB). `npm run demo` replays it with no keys and reproduces the recorded run exactly.
+| Run | Label accuracy (all / dev / holdout) |
+|---|---|
+| baseline | 80% / 83% / 76% |
+| after-calibration | 89% / 87% / 93% |
+| after-retrieval-fix | 99% / 100% / 98% |
 
-Known quality problems (baseline for Phase 3, not fixed yet on purpose):
-
-- Over-scoring: Tessaro (locked into a competitor contract) 62–74, Ferro & Figli (acceptable volume only) 88–92, Nordhafen (60 employees, no native ERP) 78–85.
-- Pampas Coffee Co (Argentina) came back `insufficient_evidence` in one run: the KB says "headquarters **and** operations outside Europe" and the CSV only has `country`.
-- Scores vary run to run (Tessaro 74 → 62 → 65).
+The README has the before/after table, what changed between runs and the caveats. Demo recordings were re-recorded for the current prompts; `npm run demo` reproduces the recorded run exactly, and `npm run eval` in demo mode prints the latest saved report.
 
 ## Next exact step
 
-Phase 3: write ≥15 eval cases in `evals/cases.json` (expected band/status + expected source docs), build `npm run eval` (band accuracy, retrieval recall@k, citation validity, JSON validity), run it to get the baseline, then fix the problems above (scoring rubric in the prompt, KB wording) and run again. Publish both runs.
+Phase 4: Clay CSV import mapped to the company schema (check the free plan for webhook/API access first), then a HubSpot adapter that upserts a company and adds a note with score, reasoning and email draft; without a token it falls back to the file export. Ask the owner before creating any HubSpot private app.
 
-## Done when (Phase 3)
+## Done when (Phase 4)
 
-`npm run eval` prints the four metrics and saves a report in `evals/reports/`; the README-ready comparison of baseline vs improved run exists.
+One qualified result appears in HubSpot (or in `out/` when there is no token), and a Clay-format CSV goes through `npm run qualify -- --input <file>` unchanged.
