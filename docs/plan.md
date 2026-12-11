@@ -1,5 +1,7 @@
 # Plan
 
+> Written in Phase 0, before any code. Kept as a record of the starting plan; module names and eval details changed while building. The README describes what was actually built and measured.
+
 ## Fictional product
 
 **Tallyflow** (fictional): a B2B SaaS that automates invoice-to-payment reconciliation for mid-market e-commerce and logistics companies in Europe. The knowledge base (`knowledge/*.md`) describes its ICP, offers, pricing, case studies, objections and disqualification criteria. A finance-ops product gives clear qualification signals (company size, sector, invoice volume, ERP in use, country) that make scores explainable.
