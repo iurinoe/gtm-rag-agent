@@ -14,7 +14,7 @@ const optionalCount = z
   .pipe(z.number().int().positive().optional())
   .optional();
 
-/** Same columns for our CSV and for a Clay export (Phase 4 maps Clay headers onto these). */
+/** Same columns for our CSV and for a Clay table export (see normalizeHeader). */
 export const CompanySchema = z.object({
   company_name: z.string().trim().min(1, "company_name is required"),
   website: optionalText,
@@ -39,10 +39,20 @@ export interface LoadResult {
   errors: { row: number; message: string }[];
 }
 
+/**
+ * "Company Name", "company-name" and "company_name" all map to company_name.
+ * A Clay export keeps the table's column names, so a table whose columns were
+ * renamed for display still loads.
+ */
+export function normalizeHeader(header: string): string {
+  return header.trim().toLowerCase().replace(/[\s-]+/g, "_");
+}
+
 export function parseCompanies(csvText: string): LoadResult {
   const companies: Company[] = [];
   const errors: LoadResult["errors"] = [];
-  csvToRecords(csvText).forEach((record, i) => {
+  csvToRecords(csvText).forEach((raw, i) => {
+    const record = Object.fromEntries(Object.entries(raw).map(([k, v]) => [normalizeHeader(k), v]));
     const parsed = CompanySchema.safeParse(record);
     if (parsed.success) companies.push(parsed.data);
     // +2: header is line 1, data starts at line 2.

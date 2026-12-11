@@ -56,3 +56,18 @@ describe("companies", () => {
     expect(errors.map((e) => e.row)).toEqual([3, 4]);
   });
 });
+
+describe("Clay export", () => {
+  it("loads the real Clay export (all fields quoted, no trailing newline) exactly like our CSV", async () => {
+    const clay = await loadCompanies("data/clay-export.csv");
+    const ours = await loadCompanies("data/companies.csv");
+    expect(clay.errors).toEqual([]);
+    expect(clay.companies).toHaveLength(20);
+    expect(clay.companies).toEqual(ours.companies);
+  });
+
+  it("maps display-style headers onto the company columns", () => {
+    const { companies } = parseCompanies('"Company Name","Employee Count","Country"\n"Acme","1,200","Spain"');
+    expect(companies[0]).toMatchObject({ company_name: "Acme", employee_count: 1200, country: "Spain" });
+  });
+});
